@@ -1,0 +1,172 @@
+class TicketNode {
+    String ticketId;
+    String customerName;
+    String issueDescription;
+    String priority;
+    TicketNode next;
+    TicketNode prev;
+
+    TicketNode(String ticketId, String customerName,
+               String issueDescription, String priority) {
+        this.ticketId = ticketId;
+        this.customerName = customerName;
+        this.issueDescription = issueDescription;
+        this.priority = priority;
+        this.next = null;
+        this.prev = null;
+    }
+}
+class TicketQueue {
+
+    private TicketNode head;
+    private TicketNode tail;
+
+    private int priorityValue(String p) {
+        if (p.equals("Critical")) return 3;
+        if (p.equals("High")) return 2;
+        return 1;
+    }
+
+    public void addTicket(String id, String name, String issue, String priority) {
+        TicketNode newNode = new TicketNode(id, name, issue, priority);
+
+        if (head == null) {
+            head = tail = newNode;
+            return;
+        }
+        if (priorityValue(priority) > priorityValue(head.priority)) {
+            newNode.next = head;
+            head.prev = newNode;
+            head = newNode;
+            return;
+        }
+
+        TicketNode current = head;
+
+        while (current.next != null &&
+               priorityValue(current.next.priority) >= priorityValue(priority)) {
+            current = current.next;
+        }
+
+        newNode.next = current.next;
+        newNode.prev = current;
+
+        if (current.next != null) {
+            current.next.prev = newNode;
+        } else {
+            tail = newNode;
+        }
+
+        current.next = newNode;
+    }
+
+    public void resolveTicket() {
+        if (head == null) {
+            System.out.println("No tickets to resolve");
+            return;
+        }
+
+        System.out.println("Resolved Ticket: " + head.ticketId);
+        head = head.next;
+
+        if (head != null)
+            head.prev = null;
+        else
+            tail = null;
+    }
+
+    public void escalateTicket(String ticketId) {
+        TicketNode current = head;
+
+        while (current != null && !current.ticketId.equals(ticketId)) {
+            current = current.next;
+        }
+
+        if (current == null || current == head) return;
+
+        if (current == tail) {
+            tail = tail.prev;
+            tail.next = null;
+        } else {
+            current.prev.next = current.next;
+            current.next.prev = current.prev;
+        }
+
+        current.next = head;
+        current.prev = null;
+        head.prev = current;
+        head = current;
+    }
+    public void cancelTicket(String ticketId) {
+        TicketNode current = head;
+
+        while (current != null && !current.ticketId.equals(ticketId)) {
+            current = current.next;
+        }
+
+        if (current == null) return;
+
+        if (current == head) {
+            head = head.next;
+            if (head != null) head.prev = null;
+            else tail = null;
+        } else if (current == tail) {
+            tail = tail.prev;
+            tail.next = null;
+        } else {
+            current.prev.next = current.next;
+            current.next.prev = current.prev;
+        }
+    }
+
+    public int findTicket(String ticketId) {
+        TicketNode current = head;
+        int pos = 1;
+
+        while (current != null) {
+            if (current.ticketId.equals(ticketId))
+                return pos;
+            pos++;
+            current = current.next;
+        }
+        return -1;
+    }
+    public void listTickets() {
+        TicketNode current = head;
+        while (current != null) {
+            System.out.println(
+                current.ticketId + " | " +
+                current.customerName + " | " +
+                current.priority
+            );
+            current = current.next;
+        }
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+
+        TicketQueue queue = new TicketQueue();
+
+        queue.addTicket("C1", "A", "Crash", "Critical");
+        queue.addTicket("C2", "B", "Login issue", "Critical");
+        queue.addTicket("H1", "C", "Payment", "High");
+        queue.addTicket("H2", "D", "UI bug", "High");
+        queue.addTicket("N1", "E", "Password", "Normal");
+        queue.addTicket("N2", "F", "General", "Normal");
+        queue.addTicket("C3", "G", "Server down", "Critical");
+
+        System.out.println("Ticket Queue:");
+        queue.listTickets();
+
+        System.out.println("\nPosition of H1: " + queue.findTicket("H1"));
+
+        queue.escalateTicket("N1");
+        System.out.println("\nAfter Escalation:");
+        queue.listTickets();
+
+        queue.resolveTicket();
+        System.out.println("\nAfter Resolve:");
+        queue.listTickets();
+    }
+}

@@ -1,0 +1,25 @@
+mport java.util.*;
+class Main {
+	static char firstNonreapeat(String a) {
+		 int[] arr=new int[26];
+          for(int i=0;i<a.length();i++){
+              int idx=a.charAt(i)-'a';
+              arr[idx]++;
+          }
+          for(int i=0;i<a.length();i++){
+             int charidx=a.charAt(i)-'a';
+             if(arr[charidx] == 1){
+                 return a.charAt(i);
+             }
+          }
+          return '\0';
+	}
+          
+            
+	public static void main(String[] args) {
+		Scanner s=new Scanner(System.in);
+		String st=s.nextLine();
+		System.out.print(firstNonreapeat(st));
+		
+	}
+}

@@ -1,0 +1,20 @@
+class Main {
+    static int[] newar;
+    static void buildprefix(int[] ar){
+         newar=new int[ar.length+1];
+         newar[0]=0;
+         for(int i=0;i<ar.length;i++){
+             newar[i+1]=ar[i]+newar[i];
+         }
+    }
+    static int rangeSum(int start,int end){
+        if(start==0) return newar[end];
+        else return newar[end]-newar[start-1];
+    }
+    
+    public static void main(String[] args) {
+          int[] ar={202,304,12,98,65};
+          buildprefix(ar);
+          System.out.print(rangeSum(2,4));
+    }
+}
